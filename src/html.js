@@ -399,16 +399,16 @@ export function renderSeoGuide({ settings, guide, origin, pathname }) {
 }
 
 function adminLayout(title, body, { session, notice = "", error = "" } = {}) {
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)} - CnbuySheet 后台</title><link rel="stylesheet" href="/admin.css?v=3">${session?'<link rel="stylesheet" href="/desk.css?v=2"><script defer src="/desk.js?v=3"></script>':""}</head><body class="admin-body${session?" desk":""}">
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)} - CnbuySheet 后台</title><link rel="stylesheet" href="/admin.css?v=5">${session?'<link rel="stylesheet" href="/desk.css?v=2"><script defer src="/desk.js?v=3"></script>':""}</head><body class="admin-body${session?" desk":""}">
   ${session ? desktopShell(session) : ""}
   <main class="admin-main">${notice ? `<div class="notice success">${escapeHtml(notice)}</div>` : ""}${error ? `<div class="notice error">${escapeHtml(error)}</div>` : ""}${body}</main>
-  <script src="/admin.js?v=4" defer></script></body></html>`;
+  <script src="/admin.js?v=5" defer></script></body></html>`;
 }
 
-export function renderLogin({error="",configured=true,code="",stamp="",proof=""}={}){
+export function renderLogin({error="",configured=true,code="",stamp="",proof="",setupProof=""}={}){
  const content=`<div class="sign"><img src="/logo.png" alt="后台管理"><section class="login-card">
  <form method="post" action="/yc.php/login">
- ${configured?"":"<p>首次使用，请输入激活码并设置至少 10 位密码。</p><label><input type='password' name='activation' aria-label='首次激活码' placeholder='首次激活码' autocomplete='off' required></label>"}
+ ${configured?"":`<p>请粘贴激活码或选择激活文件，再设置至少 10 位密码。</p><label><input type="password" name="activation" aria-label="首次激活码" placeholder="粘贴激活码或文件内容" autocomplete="off" data-check="${setupProof}" required></label><div class="activationBox"><input type="file" id="activationFile" accept=".txt,text/plain" hidden><button type="button" id="loadActivation">选择激活文件</button><span role="status" id="activationResult"></span></div>`}
  <label><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 7 0 0 1 16 0v3"/></svg><input aria-label="用户名" name="username" placeholder="用户名" value="admin" autocomplete="username" required></label>
  <label><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg><input aria-label="密码" type="password" name="password" minlength="10" maxlength="128" placeholder="${configured?'密码':'设置管理员密码'}" autocomplete="${configured?'current-password':'new-password'}" required><button type="button" id="eye" aria-label="显示或隐藏密码"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
  <label><svg viewBox="0 0 24 24"><path d="M12 2L3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6"/></svg><input aria-label="验证码" placeholder="验证码" name="captcha" inputmode="numeric" maxlength="4" required><a href="/yc.php" title="换一张" class="captcha">${code}</a></label>

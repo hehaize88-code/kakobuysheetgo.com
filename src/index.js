@@ -118,6 +118,10 @@ async function serveStoredImage(env, path) {
   });
 }
 
+function activationCode(raw){
+ const cleaned=String(raw||"").normalize("NFKC").replace(/[\u200b-\u200f\ufeff]/g,"").trim()
+ return cleaned.match(/(?:^|[^\w-])([\w-]{32})(?![\w-])/)?.[1]||cleaned
+}
 async function login(request,env){
  const form=await request.formData()
  const username=String(form.get('username')||'').trim()
@@ -126,9 +130,9 @@ async function login(request,env){
  if(!/^\d{13}$/.test(stamp)||Date.now()-Number(stamp)>600000||form.get('proof')!==bytesToHex(await hmac(env.SESSION_SECRET,stamp+":"+form.get('captcha'))))return signInPage(env,"验证码不正确或已过期")
  if(username!=='admin')return signInPage(env,'用户名或密码错误')
  if(!env.ADMIN_PASSWORD_HASH){
-   const activation=String(form.get("activation")||"").trim()
+   const activation=activationCode(form.get("activation"))
    const digest=bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(activation))))
-   if(!activation||!env.ACTIVATION_SHA256||digest!==env.ACTIVATION_SHA256)return signInPage(env,"首次激活码无效。")
+   if(!activation||!env.ACTIVATION_SHA256||digest!==env.ACTIVATION_SHA256.trim().toLowerCase())return signInPage(env,"首次激活码无效。")
    if(password.length<10||password.length>128)return signInPage(env,'请设置 10 至 128 位密码')
    const result=await env.DB.prepare("UPDATE owner SET password_hash=? WHERE id=1 AND password_hash IS NULL").bind(await hashPassword(password)).run()
    if(!result.meta.changes)return signInPage(env,'管理员已创建，请重新登录')
@@ -376,7 +380,8 @@ async function signInPage(env,error=""){
  const code=String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000)
  const stamp=Date.now().toString()
  const proof=bytesToHex(await hmac(env.SESSION_SECRET,stamp+":"+code))
- return adminHtml(renderLogin({error,configured:!!env.ADMIN_PASSWORD_HASH,code,stamp,proof}),error?400:200)
+ const setupProof=env.ADMIN_PASSWORD_HASH||!env.ACTIVATION_SHA256?"":bytesToHex(await hmac(env.ACTIVATION_SHA256.trim().toLowerCase(),"activation:"+stamp))
+ return adminHtml(renderLogin({error,configured:!!env.ADMIN_PASSWORD_HASH,code,stamp,proof,setupProof}),error?400:200)
 }
 export default {
   async fetch(request, env, ctx) {

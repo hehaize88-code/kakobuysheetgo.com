@@ -13,7 +13,7 @@ test('empty catalog and account',async()=>{
  function credentials(html){
  return new URLSearchParams({username:'admin',password,captcha:html.match(/class="captcha">(\d+)/)[1],stamp:html.match(/name="stamp" value="([^"]+)/)[1],proof:html.match(/name="proof" value="([^"]+)/)[1]})
  }
- const testCode=crypto.randomUUID()
+ const testCode=crypto.randomUUID().replaceAll('-','')
  env.ACTIVATION_SHA256=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(testCode))).toString('hex')
  const submit=body=>worker.fetch(new Request('https://kakobuysheetgo.com/yc.php/login',{method:'POST',body}),env,ctx)
  assert.equal((await submit(credentials(body))).status,400)
@@ -24,7 +24,7 @@ test('empty catalog and account',async()=>{
  assert.equal(r.headers.get('Location'),'https://kakobuysheetgo.com/shoes/?p=1')
  }
  const loginBody=credentials(body)
- loginBody.set('activation',testCode)
+ loginBody.set('activation','首次激活码：'+testCode+' 请勿转发')
   response = await worker.fetch(new Request("https://kakobuysheetgo.com/yc.php/login", { method: "POST", body: loginBody }), env, ctx);
   assert.equal(response.status, 303);
   const cookie = response.headers.get("Set-Cookie").split(";")[0];

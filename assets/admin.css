@@ -89,3 +89,4 @@ body:has(.sign){background:#20467c url(/bg.jpg) center/cover fixed;min-height:10
 .sign p{font-size:14px;text-align:left}.sign .back{display:inline-block;color:white;margin-top:22px;text-decoration:none;text-shadow:0 1px 4px #152640}
 body:has(.sign) .notice{max-width:442px;margin:auto}
 @media(max-width:520px){.sign .login-card{padding:22px}.admin-header nav{flex-wrap:wrap}}
+.sign .activationBox{display:flex;align-items:center;gap:12px;margin:-4px 0 18px;text-align:left;font-size:13px}.activationBox button{border:1px solid #b9d1f0;background:#f4f8fe;color:#235fa4;padding:6px 10px;cursor:pointer;border-radius:4px;white-space:nowrap}.activationBox span{color:#b74438}.activationBox .correct{color:#087342}
