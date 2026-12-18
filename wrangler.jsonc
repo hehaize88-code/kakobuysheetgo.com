@@ -1,0 +1,10 @@
+{
+ "name":"kakobuysheetgo",
+ "main":"dist/server/index.js",
+ "compatibility_date":"2026-08-01",
+ "workers_dev":false,
+ "preview_urls":false,
+ "build":{"command":"python3 build.py"},
+ "d1_databases":[{"binding":"DB","database_name":"kakobuysheetgo","database_id":"8aa740e1-2984-42b3-9f4f-0583619d2442"}],
+ "routes":[{"pattern":"kakobuysheetgo.com","custom_domain":true},{"pattern":"www.kakobuysheetgo.com","custom_domain":true}]
+}
